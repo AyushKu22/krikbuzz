@@ -1,6 +1,7 @@
 import { Ball, Prediction } from './models.js'
 import { publish } from './hub.js'
 import { comment } from './commentary.js'
+import { summarise } from './summary.js'
 
 export const OVERS = 20
 export const BUCKETS = ['0-5', '6-10', '11+']
@@ -70,6 +71,7 @@ export async function tick() {
       if (!inningsOver) [inn.striker, inn.other] = [inn.other, inn.striker]
     }
     if (inningsOver) {
+      summarise(data).catch(console.error)
       if (inn.n === 1) { chase = inn.runs + 1; inn = fresh(2) }
       else { chase = null; cycle++; inn = fresh(1) }
     }

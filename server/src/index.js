@@ -11,6 +11,7 @@ import { initBus, attachWs, publish } from './hub.js'
 import { state, apply, target, tick, startSimulator, BUCKETS } from './match.js'
 import { answer } from './ask.js'
 import { llm } from './llm.js'
+import { latestSummary } from './summary.js'
 
 const app = express()
 app.use(cors(), express.json({ limit: '10kb' }))
@@ -28,6 +29,7 @@ app.get('/api/matches/:id/balls', async (req, res) => {
   const since = Number(req.query.since) || 0
   res.json({ balls: await Ball.find({ matchId: 'demo', seq: { $gt: since } }, { _id: 0, __v: 0 }).sort({ seq: 1 }).lean() })
 })
+app.get('/api/matches/:id/summary', async (req, res) => res.json({ summary: await latestSummary() }))
 
 app.post('/api/matches/:id/predictions', auth(), async (req, res) => {
   const { innings, over, bucket } = req.body ?? {}

@@ -29,19 +29,24 @@ function useLive() {
   const [balls, setBalls] = useState([])
   const [chat, setChat] = useState([])
   const [online, setOnline] = useState(false)
+  const [summary, setSummary] = useState(null)
   useEffect(() => {
     let ws, timer, last = 0, stopped = false, seen = Date.now()
     const connect = () => {
       seen = Date.now()
       const proto = location.protocol === 'https:' ? 'wss' : 'ws'
       ws = new WebSocket(`${proto}://${location.host}/ws?matchId=demo&since=${last}`)
-      ws.onopen = () => setOnline(true)
+      ws.onopen = () => {
+        setOnline(true)
+        api('/matches/demo/summary').then(d => setSummary(d.summary)).catch(() => {})
+      }
       ws.onmessage = e => {
         seen = Date.now()
         const m = JSON.parse(e.data)
         if (m.type === 'ball' && m.seq > last) { last = m.seq; setBalls(b => [m, ...b].slice(0, 60)) }
         if (m.type === 'commentary') setBalls(b => b.map(x => x.seq === m.seq ? { ...x, commentary: m.text } : x))
         if (m.type === 'chat') setChat(c => [...c, m].slice(-50))
+        if (m.type === 'summary') setSummary(m)
       }
       ws.onclose = () => { setOnline(false); if (!stopped) timer = setTimeout(connect, 1000) }
     }
@@ -60,7 +65,7 @@ function useLive() {
     }, 2000)
     return () => { stopped = true; clearInterval(watch); clearTimeout(timer); ws?.close() }
   }, [])
-  return { balls, chat, online }
+  return { balls, chat, online, summary }
 }
 
 const label = b => b.wicket ? 'W' : b.extraType === 'wide' ? 'Wd' : b.extraType === 'noball' ? 'Nb' : b.runs
@@ -97,7 +102,7 @@ function Scoreboard({ balls, online }) {
 }
 
 export default function App() {
-  const { balls, chat, online } = useLive()
+  const { balls, chat, online, summary } = useLive()
   const [session, setSession] = useState(stored)
   const [note, setNote] = useState('')
   const [answer, setAnswer] = useState('')
@@ -148,6 +153,12 @@ export default function App() {
     <main className="mx-auto grid max-w-md gap-4 p-4 lg:max-w-5xl lg:grid-cols-2 lg:items-start">
       <div className="space-y-4">
         <Scoreboard balls={balls} online={online} />
+
+        {summary && <Card><CardContent className="space-y-2">
+          <h2 className="font-semibold">Innings {summary.innings} summary</h2>
+          <p>{summary.text}</p>
+          <ul className="list-disc pl-5">{summary.highlights.map(h => <li key={h}>{h}</li>)}</ul>
+        </CardContent></Card>}
 
         <Card><CardContent className="space-y-3">
           {session ? <>
