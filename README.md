@@ -2,7 +2,7 @@
 
 Real-time cricket match centre.
 
-Live: 
+Live: https://krikbuzz-live-3lqh.onrender.com/
 
 ## Stack
 React, Vite, Tailwind, shadcn/ui, Node, Express, ws, MongoDB, Groq
