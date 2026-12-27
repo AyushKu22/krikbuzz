@@ -8,11 +8,10 @@ import mongoose from 'mongoose'
 import { signup, login, auth, seedAdmin } from './auth.js'
 import { Ball, Prediction, Chat } from './models.js'
 import { initBus, attachWs, publish } from './hub.js'
-import { state, apply, target, tick, startSimulator, BUCKETS } from './match.js'
+import { state, apply, target, tick, startSimulator, BUCKETS, title } from './match.js'
 import { answer } from './ask.js'
 import { llm } from './llm.js'
 import { latestSummary } from './summary.js'
-import { title } from './teams.js'
 
 const app = express()
 app.use(cors(), express.json({ limit: '10kb' }))
