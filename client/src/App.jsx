@@ -7,13 +7,14 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 const TEAMS = ['Blue', 'Gold']
 const BUCKETS = ['0-5', '6-10', '11+']
+const API = import.meta.env.VITE_API_URL ?? ''
 
 const stored = () => {
   try { return JSON.parse(localStorage.getItem('session')) } catch { return null }
 }
 
 async function api(path, body, token) {
-  const res = await fetch('/api' + path, {
+ const res = await fetch(API + '/api' + path, {
     method: body ? 'POST' : 'GET',
     headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
     body: body && JSON.stringify(body),
@@ -34,8 +35,8 @@ function useLive() {
     let ws, timer, last = 0, stopped = false, seen = Date.now()
     const connect = () => {
       seen = Date.now()
-      const proto = location.protocol === 'https:' ? 'wss' : 'ws'
-      ws = new WebSocket(`${proto}://${location.host}/ws?matchId=demo&since=${last}`)
+      const base = (API || location.origin).replace(/^http/, 'ws')
+      ws = new WebSocket(`${base}/ws?matchId=demo&since=${last}`)
       ws.onopen = () => {
         setOnline(true)
         api('/matches/demo/summary').then(d => setSummary(d.summary)).catch(() => {})
