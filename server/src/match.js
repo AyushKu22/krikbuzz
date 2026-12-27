@@ -57,8 +57,11 @@ export async function tick() {
     const inningsOver = inn.wickets === 10 || inn.legal === OVERS * 6 || (chase !== null && inn.runs >= chase)
     const overEnd = inningsOver || (legal && inn.legal % 6 === 0)
     const score = {
+      match: `${first.name} vs ${second.name}`,
+      team: batting.name,
       runs: inn.runs, wickets: inn.wickets, overs: `${Math.floor(inn.legal / 6)}.${inn.legal % 6}`,
       runRate: inn.legal ? Number((inn.runs * 6 / inn.legal).toFixed(2)) : 0, target: chase,
+
     }
     const data = {
       matchId: 'demo', seq: state.seq + 1, cycle, innings: inn.n, over, ballInOver,

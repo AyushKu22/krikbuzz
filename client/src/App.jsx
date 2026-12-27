@@ -87,7 +87,8 @@ function Scoreboard({ balls, online }) {
   const thisOver = balls.filter(b => b.cycle === now.cycle && b.innings === now.innings && b.over === now.over).reverse()
   return (
     <header className="rounded-xl bg-emerald-900 p-4 text-white">
-      <p className="text-sm">{online ? '● Live simulation' : 'Reconnecting…'} {now.score.team} batting</p>
+      <h2 className="text-lg font-bold">{now.score.match}</h2>
+      <p className="text-sm">{online ? '● Live simulation' : 'Reconnecting…'} {now.score.team && `${now.score.team} batting`}</p>
       <h1 className="text-5xl font-bold tabular-nums">{runs}/{wickets}</h1>
       <p>Overs {overs}, run rate {runRate}</p>
       {target && <p className="font-semibold">
