@@ -2,7 +2,7 @@
 
 Real-time cricket match centre.
 
-Live: https://YOUR-REAL-ADDRESS.onrender.com
+Live: 
 
 ## Stack
 React, Vite, Tailwind, shadcn/ui, Node, Express, ws, MongoDB, Groq
