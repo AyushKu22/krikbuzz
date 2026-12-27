@@ -12,6 +12,7 @@ import { state, apply, target, tick, startSimulator, BUCKETS } from './match.js'
 import { answer } from './ask.js'
 import { llm } from './llm.js'
 import { latestSummary } from './summary.js'
+import { title } from './teams.js'
 
 const app = express()
 app.use(cors(), express.json({ limit: '10kb' }))
@@ -21,7 +22,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
 app.post('/api/auth/signup', signup)
 app.post('/api/auth/login', login)
 
-const info = () => ({ id: 'demo', title: 'Blue vs Gold', status: 'live', latest: state.latest, open: target() })
+const info = () => ({ id: 'demo', title:title(), status: 'live', latest: state.latest, open: target() })
 app.get('/api/matches', (req, res) => res.json({ matches: [info()] }))
 app.get('/api/matches/:id', (req, res) => res.json(info()))
 

@@ -2,11 +2,11 @@ import { Ball, Prediction } from './models.js'
 import { publish } from './hub.js'
 import { comment } from './commentary.js'
 import { summarise } from './summary.js'
+import { fixture } from './teams.js'
 
 export const OVERS = 20
 export const BUCKETS = ['0-5', '6-10', '11+']
-const team = p => Array.from({ length: 11 }, (_, i) => `${p} ${i + 1}`)
-const TEAMS = [team('Blue'), team('Gold')] // replace with 22 made-up names
+export const title = () => fixture(state.cycle).map(t => t.name).join(' vs ')
 
 export const state = { cycle: 1, innings: 1, over: 0, seq: 0, inningsOver: false, latest: null }
 export const apply = b => Object.assign(state,
@@ -41,8 +41,11 @@ export async function tick() {
     const extras = extraType ? 1 : 0
     const legal = !extraType
     const over = Math.floor(inn.legal / 6) + 1
-    const batter = TEAMS[inn.n - 1][inn.striker]
-    const bowler = TEAMS[2 - inn.n][6 + ((over - 1) % 5)]
+    const [first, second] = fixture(cycle)
+    const batting = inn.n === 1 ? first : second
+    const bowling = inn.n === 1 ? second : first
+    const batter = batting.players[inn.striker]
+    const bowler = bowling.players[6 + ((over - 1) % 5)]
     const ballInOver = (inn.legal % 6) + 1
 
     if (legal) inn.legal++
@@ -57,8 +60,10 @@ export async function tick() {
       runs: inn.runs, wickets: inn.wickets, overs: `${Math.floor(inn.legal / 6)}.${inn.legal % 6}`,
       runRate: inn.legal ? Number((inn.runs * 6 / inn.legal).toFixed(2)) : 0, target: chase,
     }
-    const data = { matchId: 'demo', seq: state.seq + 1, cycle, innings: inn.n, over, ballInOver,
-      batter, bowler, runs, extras, extraType, wicket, legal, inningsOver, score }
+    const data = {
+      matchId: 'demo', seq: state.seq + 1, cycle, innings: inn.n, over, ballInOver,
+      batter, bowler, runs, extras, extraType, wicket, legal, inningsOver, score
+    }
 
     apply(data) // locks this over before any await
     await Ball.create(data)

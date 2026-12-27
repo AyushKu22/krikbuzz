@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Skeleton } from '@/components/ui/skeleton'
 
-const TEAMS = ['Blue', 'Gold']
+
 const BUCKETS = ['0-5', '6-10', '11+']
 const API = import.meta.env.VITE_API_URL ?? ''
 
@@ -89,7 +89,7 @@ function Scoreboard({ balls, online }) {
   const thisOver = balls.filter(b => b.cycle === now.cycle && b.innings === now.innings && b.over === now.over).reverse()
   return (
     <header className="rounded-xl bg-emerald-900 p-4 text-white">
-      <p className="text-sm">{online ? '● Live' : 'Reconnecting…'} {TEAMS[now.innings - 1]} batting</p>
+      <p className="text-sm">{online ? '● Live simulation' : 'Reconnecting…'} {TEAMS[now.score.team]} batting</p>
       <h1 className="text-5xl font-bold tabular-nums">{runs}/{wickets}</h1>
       <p>Overs {overs}, run rate {runRate}</p>
       {target && <p className="font-semibold">
@@ -202,7 +202,7 @@ export default function App() {
           <ul>
             {balls.slice(0, 30).map((b, i) => <li key={b.seq}>
               {i > 0 && b.innings !== balls[i - 1].innings &&
-                <h3 className="pt-4 font-semibold">{TEAMS[b.innings - 1]} innings</h3>}
+                <h3 className="pt-4 font-semibold">{TEAMS[b.score.team]} innings</h3>}
               <div className="flex items-center gap-3 border-b py-2">
                 <span className="w-9 text-sm tabular-nums text-neutral-500">{b.over - 1}.{b.ballInOver}</span>
                 <Ball b={b} />
